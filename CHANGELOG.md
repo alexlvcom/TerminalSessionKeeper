@@ -2,6 +2,12 @@
 
 All notable changes to Terminal Session Keeper are documented here. Format follows Keep a Changelog; versions follow Semantic Versioning.
 
+## 1.4.5 - 2026-12-04
+
+### Main changes
+
+- Fix the app starting with Windows while "Start Terminal Session Keeper with Windows" showed off. Setup's "Start with Windows" option created a Startup-folder shortcut that the setting did not see or remove. The setting now detects and removes that shortcut. Setup uses the same registration as the setting and no longer turns autostart back on during an upgrade.
+
 ## 1.4.4 - 2026-11-03
 
 ### Main changes

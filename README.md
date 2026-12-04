@@ -51,7 +51,8 @@ installer. The download timeout starts on that click; a timeout shows an error
 and lets you retry.
 
 Open **Settings…** from its tray menu, tick **Start with Windows**, and you are
-done.
+done. Setup's **Start with Windows** option is the same switch, and an upgrade
+keeps whatever you last chose.
 
 The exe is unsigned, so Windows may show a SmartScreen warning on first run. See
 [Install and first run](docs/GUIDE.md#install-and-first-run) for what that means

@@ -30,7 +30,7 @@
 - The installed EXE is `%LOCALAPPDATA%\Programs\Terminal Session Keeper\TerminalSessionKeeper.exe`. For the local Windows account this is `C:\Users\Standfest\AppData\Local\Programs\Terminal Session Keeper\TerminalSessionKeeper.exe`.
 - Deploy through the installer. Stop the running app first, run setup, and restart the installed EXE. Do not deploy to or restart the old source-tree `bin` copy.
 - Setup and uninstall close the app through `WM_CLOSE` on `TerminalSessionKeeperListener`, then wait for the `TerminalSessionKeeper.Singleton` mutex to be released. Setup uses `PrepareToInstall` and restarts a previously running app after upgrade. Do not add an `AppMutex` directive that prompts before automatic shutdown.
-- Preserve existing startup shortcuts by selecting the installer's `startup` task ("Start with Windows") when one already exists. Shortcuts must target the installed EXE.
+- Autostart has one mechanism: the `TerminalSessionKeeper` value under `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`, which the Settings toggle reads and writes. The installer's `startup` task ("Start with Windows") writes the same value and never creates a Startup-folder shortcut. Setup preselects the task from the current state, not the remembered task selection, so autostart turned off in Settings stays off after an upgrade. Setup and the app remove the Startup-folder shortcut older setups created; the app treats one as enabled until then. The value must target the installed EXE.
 - Keep user settings, logs, and snapshots in `%LOCALAPPDATA%\TerminalSessionKeeper`; upgrades and uninstall must preserve them.
 - About (Diagnostics tab) must show the actual running EXE path from `Environment.ProcessPath`, not a hard-coded installation path.
 
