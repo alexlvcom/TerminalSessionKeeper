@@ -45,19 +45,93 @@ Type: files; Name: "{userstartup}\TerminalSessionKeeper.lnk"
 Type: files; Name: "{commonprograms}\TerminalSessionKeeper.lnk"
 Type: files; Name: "{commondesktop}\TerminalSessionKeeper.lnk"
 Type: files; Name: "{commonstartup}\TerminalSessionKeeper.lnk"
+; Setup up to 1.4.4 made "Start with Windows" a Startup-folder shortcut that the app's own
+; setting did not see. Autostart is now only the Run value the app manages (see [Code]).
+Type: files; Name: "{userstartup}\Terminal Session Keeper.lnk"
+Type: files; Name: "{commonstartup}\Terminal Session Keeper.lnk"
 
 [Icons]
 Name: "{autoprograms}\Terminal Session Keeper"; Filename: "{app}\TerminalSessionKeeper.exe"
 Name: "{autodesktop}\Terminal Session Keeper"; Filename: "{app}\TerminalSessionKeeper.exe"; Tasks: desktopicon
-Name: "{autostartup}\Terminal Session Keeper"; Filename: "{app}\TerminalSessionKeeper.exe"; Tasks: startup
 
 [Run]
 Filename: "{app}\TerminalSessionKeeper.exe"; Flags: nowait shellexec; Check: RestartAfterUpgrade
 Filename: "{app}\TerminalSessionKeeper.exe"; Description: "Start Terminal Session Keeper"; Flags: nowait postinstall skipifsilent shellexec; Check: OfferFirstLaunch
 
 [Code]
+const
+  RunKey = 'Software\Microsoft\Windows\CurrentVersion\Run';
+  RunValue = 'TerminalSessionKeeper';
+
 var
   WasRunning: Boolean;
+  AutostartWasOn: Boolean;
+  TasksPageShown: Boolean;
+
+{ Autostart is on when the app's Run value or an older setup's Startup shortcut exists. }
+procedure InitializeWizard;
+begin
+  AutostartWasOn := RegValueExists(HKCU, RunKey, RunValue)
+    or FileExists(ExpandConstant('{userstartup}\Terminal Session Keeper.lnk'))
+    or FileExists(ExpandConstant('{userstartup}\TerminalSessionKeeper.lnk'))
+    or FileExists(ExpandConstant('{commonstartup}\Terminal Session Keeper.lnk'));
+end;
+
+function TasksOnCommandLine: Boolean; forward;
+
+{ The task mirrors the current state, not the selection remembered from the last install:
+  autostart turned off in Settings must stay off after an upgrade. Silent setup passes
+  through this page too; an explicit /TASKS or /MERGETASKS wins over the current state. }
+procedure CurPageChanged(CurPageID: Integer);
+begin
+  if (CurPageID = wpSelectTasks) and not TasksPageShown then
+  begin
+    TasksPageShown := True;
+    if TasksOnCommandLine then
+      Exit;
+    if AutostartWasOn then
+      WizardSelectTasks('startup')
+    else
+      WizardSelectTasks('!startup');
+  end;
+end;
+
+function TasksOnCommandLine: Boolean;
+var
+  I: Integer;
+  Param: String;
+begin
+  Result := False;
+  for I := 1 to ParamCount do
+  begin
+    Param := Uppercase(ParamStr(I));
+    if (Pos('/TASKS=', Param) = 1) or (Pos('/MERGETASKS=', Param) = 1) then
+    begin
+      Result := True;
+      Exit;
+    end;
+  end;
+end;
+
+procedure CurStepChanged(CurStep: TSetupStep);
+var
+  Wanted: Boolean;
+begin
+  if CurStep <> ssPostInstall then
+    Exit;
+
+  { Fallback for a run that never reached the tasks page: keep the current state. }
+  if TasksPageShown or TasksOnCommandLine then
+    Wanted := WizardIsTaskSelected('startup')
+  else
+    Wanted := AutostartWasOn;
+
+  Log(Format('Autostart was on: %d; tasks page shown: %d; wanted: %d.', [Ord(AutostartWasOn), Ord(TasksPageShown), Ord(Wanted)]));
+  if Wanted then
+    RegWriteStringValue(HKCU, RunKey, RunValue, '"' + ExpandConstant('{app}\TerminalSessionKeeper.exe') + '"')
+  else
+    RegDeleteValue(HKCU, RunKey, RunValue);
+end;
 
 function RestartAfterUpgrade: Boolean;
 begin
@@ -118,4 +192,7 @@ begin
     if not StopApplication then
       RaiseException('Terminal Session Keeper is running. Please close it before uninstalling.');
   end;
+
+  if CurUninstallStep = usPostUninstall then
+    RegDeleteValue(HKCU, RunKey, RunValue);
 end;
