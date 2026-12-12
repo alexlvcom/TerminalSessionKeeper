@@ -2,6 +2,12 @@
 
 All notable changes to Terminal Session Keeper are documented here. Format follows Keep a Changelog; versions follow Semantic Versioning.
 
+## 1.4.6 - 2026-12-12
+
+### Main changes
+
+- Use subtle background feedback for buttons and dropdowns. Text fields keep a stable background.
+
 ## 1.4.5 - 2026-12-04
 
 ### Main changes

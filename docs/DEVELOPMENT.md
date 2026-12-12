@@ -53,7 +53,7 @@ the version.
 ## UI
 
 Every window is WPF on the shared AlexLV Windows UI kit in `Ui/../AlexLV.WindowsUi/`
-(canonical copy `C:\projects\AlexLV.WindowsUi`); the tray icon and message loop stay
+(canonical copy `private utils repository’s windows/AlexLV.WindowsUi`); the tray icon and message loop stay
 WinForms. Windows derive from `ThemedWindow`. `InvariantGlobalization` must stay off,
 because WPF text layout needs culture data. `WindowTests` opens the real windows off
 screen in both themes and fails when a Settings tab would scroll.
@@ -67,3 +67,7 @@ screen in both themes and fails when a Settings tab would scroll.
 - `AppInfo.ShortName` — `TerminalSessionKeeper`, the identifier form: the assembly,
   the repository, the `%LocalAppData%` folder and the `Run`-key value, which must
   not change or an existing autostart registration would be orphaned.
+
+## Windows Control Interaction Feedback
+
+- Apply **Control Interaction Feedback** in the [Windows application standards](https://alexlv.com/docs/windows-apps-common-standards.md). The tracked kit and scaffold are in the private utils repository at `windows/AlexLV.WindowsUi`. Use Astro Culler as the approved interaction reference and run the kit's regression check before synchronization.
